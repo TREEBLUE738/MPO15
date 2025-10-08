@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POMME - Event Management Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .header {
+            background: white;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: #1976d2;
+            border-radius: 4px;
+        }
+
+        .logo-text h1 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 8px;
+            height: 8px;
+            background: #f44336;
+            border-radius: 50%;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: #424242;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 57px;
+            width: 42px;
+            height: calc(100vh - 57px);
+            background: #1e3a5f;
+            display: flex;
+            flex-direction: column;
+            padding: 12px 0;
+            gap: 8px;
+        }
+
+        .sidebar-icon {
+            width: 100%;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            opacity: 0.7;
+        }
+
+        .sidebar-icon:hover {
+            opacity: 1;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .tabs {
+            margin-left: 42px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            padding: 0 24px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-size: 14px;
+        }
+
+        .tab.active {
+            border-bottom-color: #1976d2;
+            color: #1976d2;
+            font-weight: 500;
+        }
+
+        .main-content {
+            margin-left: 42px;
+            padding: 24px;
+        }
+
+        .back-link {
+            color: #1976d2;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .page-header h2 {
+            font-size: 24px;
+            font-weight: 400;
+        }
+
+        .copy-url-btn {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #1976d2;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .card .subtitle {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        .session-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .session-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .session-item.active {
+            background: #e3f2fd;
+            border-color: #1976d2;
+        }
+
+        .session-date {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .session-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .info-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .order-box {
+            background: #e0f7fa;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .interpretation-section {
+            margin-top: 24px;
+        }
+
+        .interpretation-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 0;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        .interpretation-header h3 {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .event-block {
+            margin-bottom: 32px;
+            border-left: 3px solid #4caf50;
+            padding-left: 16px;
+        }
+
+        .event-block.update {
+            border-left-color: #2196f3;
+        }
+
+        .event-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .status-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4caf50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        .event-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .event-meta {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .lang-grid {
+            margin-bottom: 12px;
+        }
+
+        .lang-row {
+            display: grid;
+            grid-template-columns: 20px repeat(10, 1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .lang-label {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lang-cell {
+            padding: 6px 4px;
+            font-size: 10px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+            border-radius: 2px;
+            background: white;
+        }
+
+        .lang-cell.filled {
+            background: #1e3a5f;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo-section">
+            <div class="logo"></div>
+            <div class="logo-text">
+                <h1>POMME</h1>
+                <p>Event Management Platform</p>
+            </div>
+        </div>
+        <div class="user-section">
+            <div class="notification-icon">
+                🔔
+                <span class="notification-dot"></span>
+            </div>
+            <div class="user-avatar">KK</div>
+            <span style="font-size: 13px;">KREMETS Kamila</span>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-icon">📋</div>
+        <div class="sidebar-icon">📁</div>
+        <div class="sidebar-icon">📊</div>
+        <div class="sidebar-icon">⚙️</div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab">Order Management</div>
+        <div class="tab active">History</div>
+    </div>
+
+    <div class="main-content">
+        <a href="#" class="back-link">← BACK TO THE LIST</a>
+        
+        <div class="page-header">
+            <h2>History details</h2>
+            <button class="copy-url-btn">📋 COPY URL</button>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <h3>AGRICULTURE AND FISHERIES COUNCIL</h3>
+                <div class="subtitle">23-24 March 2025</div>
+                
+                <div class="session-list">
+                    <div class="session-item">
+                        <span>Briefing: Presidency, GSC, COM, Incoming DE Presidency</span>
+                        <span class="session-date">24/03/25 6 of 12</span>
+                    </div>
+                    <div class="session-item">
+                        <span>Briefing: Presidency, GSC, COM, Incoming DE Presidency</span>
+                        <span class="session-date">23/03/25 7 of 12</span>
+                    </div>
+                    <div class="session-item active">
+                        <span>Plenary Session 📺</span>
+                        <span class="session-date">23/03/25 6 of 12</span>
+                    </div>
+                    <div class="session-item">
+                        <span>Plenary Session</span>
+                        <span class="session-date">24/03/25 9 of 12</span>
+                    </div>
+                    <div class="session-item">
+                        <span>Press conference</span>
+                        <span class="session-date">24/03/25 10 of 12</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Plenary Session</h3>
+                <div class="session-info">
+                    <span class="info-badge">🕐 10:00 - 13:05</span>
+                    <span class="info-badge">📅 24 March 2025</span>
+                </div>
+                <div class="session-info">
+                    <span class="info-badge">📋 23/23 MOP</span>
+                    <span class="info-badge">📍 DRKA59</span>
+                    <span class="info-badge">👥 B.86</span>
+                    <span class="info-badge">🎯 JL_35</span>
+                </div>
+                <div class="order-box">ORDER 1 23/23</div>
+            </div>
+        </div>
+
+        <div class="interpretation-section">
+            <div class="interpretation-header">
+                <h3>Interpretation details</h3>
+                <span>⬆️⬇️</span>
+            </div>
+
+            <!-- Ordered Event -->
+            <div class="event-block">
+                <div class="event-header">
+                    <span class="status-icon">✓</span>
+                    <span class="event-title">EIP Ordered Pending</span>
+                </div>
+                <div class="event-meta">23/23<br>02/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">EN</div>
+                        <div class="lang-cell">FR</div>
+                        <div class="lang-cell">DE</div>
+                        <div class="lang-cell">BG</div>
+                        <div class="lang-cell">ES</div>
+                        <div class="lang-cell">DA</div>
+                        <div class="lang-cell">ET</div>
+                        <div class="lang-cell">EL</div>
+                        <div class="lang-cell">GA</div>
+                        <div class="lang-cell">HR</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell">IT</div>
+                        <div class="lang-cell">LV</div>
+                        <div class="lang-cell">LT</div>
+                        <div class="lang-cell">HU</div>
+                        <div class="lang-cell">MT</div>
+                        <div class="lang-cell">NL</div>
+                        <div class="lang-cell">PL</div>
+                        <div class="lang-cell">PT</div>
+                        <div class="lang-cell">RO</div>
+                        <div class="lang-cell">SK</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell">SL</div>
+                        <div class="lang-cell">FI</div>
+                        <div class="lang-cell">SV</div>
+                        
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">EN x3</div>
+                        <div class="lang-cell filled">FR x3</div>
+                        <div class="lang-cell filled">DE x3</div>
+                        <div class="lang-cell filled">BG x3</div>
+                        <div class="lang-cell filled">ES x3</div>
+                        <div class="lang-cell filled">DA x3</div>
+                        <div class="lang-cell filled">ET x3</div>
+                        <div class="lang-cell filled">EL x3</div>
+                        <div class="lang-cell filled">GA x3</div>
+                        <div class="lang-cell filled">HR x3</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell filled">IT x3</div>
+                        <div class="lang-cell filled">LV x3</div>
+                        <div class="lang-cell filled">LT x3</div>
+                        <div class="lang-cell filled">HU x3</div>
+                        <div class="lang-cell filled">MT x3</div>
+                        <div class="lang-cell filled">NL x3</div>
+                        <div class="lang-cell filled">PL x3</div>
+                        <div class="lang-cell filled">PT x3</div>
+                        <div class="lang-cell filled">RO x3</div>
+                        <div class="lang-cell filled">SK x3</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell filled">SL x3</div>
+                        <div class="lang-cell filled">FI x3</div>
+                        <div class="lang-cell filled">SV x3</div>
+                       
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirmed by Provider Event -->
+            <div class="event-block">
+                <div class="event-header">
+                    <span class="status-icon">✓</span>
+                    <span class="event-title">Full Order Confirmed by Provider</span>
+                </div>
+                <div class="event-meta">23/23<br>05/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">EN</div>
+                        <div class="lang-cell">FR</div>
+                        <div class="lang-cell">DE</div>
+                        <div class="lang-cell">BG</div>
+                        <div class="lang-cell">ES</div>
+                        <div class="lang-cell">DA</div>
+                        <div class="lang-cell">ET</div>
+                        <div class="lang-cell">EL</div>
+                        <div class="lang-cell">GA</div>
+                        <div class="lang-cell">HR</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell">IT</div>
+                        <div class="lang-cell">LV</div>
+                        <div class="lang-cell">LT</div>
+                        <div class="lang-cell">HU</div>
+                        <div class="lang-cell">MT</div>
+                        <div class="lang-cell">NL</div>
+                        <div class="lang-cell">PL</div>
+                        <div class="lang-cell">PT</div>
+                        <div class="lang-cell">RO</div>
+                        <div class="lang-cell">SK</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell">SL</div>
+                        <div class="lang-cell">FI</div>
+                        <div class="lang-cell">SV</div>
+                        
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">EN x3</div>
+                        <div class="lang-cell filled">FR x3</div>
+                        <div class="lang-cell filled">DE x3</div>
+                        <div class="lang-cell filled">BG x3</div>
+                        <div class="lang-cell filled">ES x3</div>
+                        <div class="lang-cell filled">DA x3</div>
+                        <div class="lang-cell filled">ET x3</div>
+                        <div class="lang-cell filled">EL x3</div>
+                        <div class="lang-cell filled">GA x3</div>
+                        <div class="lang-cell filled">HR x3</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell filled">IT x3</div>
+                        <div class="lang-cell filled">LV x3</div>
+                        <div class="lang-cell filled">LT x3</div>
+                        <div class="lang-cell filled">HU x3</div>
+                        <div class="lang-cell filled">MT x3</div>
+                        <div class="lang-cell filled">NL x3</div>
+                        <div class="lang-cell filled">PL x3</div>
+                        <div class="lang-cell filled">PT x3</div>
+                        <div class="lang-cell filled">RO x3</div>
+                        <div class="lang-cell filled">SK x3</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell filled">SL x3</div>
+                        <div class="lang-cell filled">FI x3</div>
+                        <div class="lang-cell filled">SV x3</div>
+                     
+                </div>
+            </div>
+
+            <!-- Update Order_EIP request -->
+            <div class="event-block update">
+                <div class="event-header">
+                    <span class="status-icon" style="background: #2196f3;">↻</span>
+                    <span class="event-title">Additional Language Update Order - EIP Ordered Pending</span>
+                </div>
+                <div class="event-meta">1/1<br>06/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">UK</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">UK x3</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Another Confirmed by Provider -->
+            <div class="event-block">
+                <div class="event-header">
+                    <span class="status-icon">✓</span>
+                    <span class="event-title">Full Order Confirmed by Provider</span>
+                </div>
+                <div class="event-meta">1/1<br>07/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">UK</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">UK x3</div>
+                    </div>
+                </div>
+            </div>
+
+          
+                
+                <!-- Update Order SCIC request -->
+            <div class="event-block update">
+                <div class="event-header">
+                    <span class="status-icon" style="background: #f44336;">X</span>
+                    <span class="event-title">Removal Language Update Order - Provider Request</span>
+                </div>
+                <div class="event-meta">1/1<br>07/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">SL</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">SL x3</div>
+                    </div>
+                </div>
+            </div>
+
+            
+
+ <!-- Update Order_EIP request -->
+            <div class="event-block update">
+                <div class="event-header">
+                    <span class="status-icon" style="background: #2196f3;">↻</span>
+                    <span class="event-title">Additional Language Update Order - EIP Ordered Pending</span>
+                </div>
+                <div class="event-meta">1/1<br>08/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">KA</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">KA x3</div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+   <!-- Another Confirmed by Provider -->
+            <div class="event-block">
+                <div class="event-header">
+<span role="img" aria-label="Expired">⌛</span>                    
+<span class="event-title">Expired by Provider</span>
+                </div>
+                <div class="event-meta">1/1<br>09/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">KA</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">KA x3</div>
+                    </div>
+                </div>
+            </div>
+
+
+
+ 
+ 
+
+ 
+ 
+ 
+ <!-- Update Order_EIP request -->
+            <div class="event-block update">
+                <div class="event-header">
+                    <span class="status-icon" style="background: #2196f3;">↻</span>
+                    <span class="event-title">Additional Language Update Order - EIP Ordered Pending</span>
+                </div>
+                <div class="event-meta">1/1<br>10/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">ZH</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">ZH x3</div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+   <!-- Another Confirmed by Provider -->
+            <div class="event-block">
+                <div class="event-header">
+<span role="img" aria-label="Expired">🚫</span>                    
+<span class="event-title">Rejected by Provider</span>
+                </div>
+                <div class="event-meta">1/1<br>11/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">ZH</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">ZH x3</div>
+                    </div>
+                </div>
+            </div>
+ 
+ 
+ 
+  	
+			<!-- Update Order_EIP request -->
+            <div class="event-block update">
+                <div class="event-header">
+                    <span class="status-icon" style="background: #2196f3;">↻</span>
+                    <span class="event-title">Additional Language Update Order - EIP Ordered Pending</span>
+                </div>
+                <div class="event-meta">2/2<br>12/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">AR</div>
+						<div class="lang-cell">RU</div>
+
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">AR ×3</div>
+						<div class="lang-cell filled">RU ×3</div>
+
+						
+                    </div>
+                </div>
+            </div>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+
+
+
+
+
+   <!-- Another Confirmed by Provider -->
+            <div class="event-block">
+                <div class="event-header">
+                    <span class="status-icon">✓</span>
+                    <span class="event-title">Partial Order Confirmed by Provider</span>
+                </div>
+                <div class="event-meta">1/1<br>13/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">AR </div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">AR ×3</div>
+                    </div>
+                </div>
+            </div>
+ 
+ 
+        <!-- Update Order SCIC request -->
+            <div class="event-block update">
+                <div class="event-header">
+                    <span class="status-icon" style="background: #f44336;">X</span>
+                    <span class="event-title">Removal Language Update Order - EIP Ordered</span>
+
+                </div>
+                <div class="event-meta">1/1<br>14/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">HU</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">HU x3</div>
+                    </div>
+                </div>
+            </div>
+			
+			
+			 <!-- Allocated Event -->
+            <div class="event-block">
+                <div class="event-header">
+                    <span class="status-icon">✓</span>
+                    <span class="event-title">Allocated</span>
+                </div>
+                <div class="event-meta">23/23<br>15/02/2025<br>Ordered languages</div>
+                
+                <div class="lang-grid">
+                    <div class="lang-row">
+                        <div class="lang-label">P</div>
+                        <div class="lang-cell">EN</div>
+                        <div class="lang-cell">FR</div>
+                        <div class="lang-cell">DE</div>
+                        <div class="lang-cell">BG</div>
+                        <div class="lang-cell">ES</div>
+                        <div class="lang-cell">DA</div>
+                        <div class="lang-cell">ET</div>
+                        <div class="lang-cell">EL</div>
+                        <div class="lang-cell">GA</div>
+                        <div class="lang-cell">HR</div>
+
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell">IT</div>
+                        <div class="lang-cell">LV</div>
+                        <div class="lang-cell">LT</div>
+                        <div class="lang-cell">MT</div>
+                        <div class="lang-cell">NL</div>
+                        <div class="lang-cell">PL</div>
+                        <div class="lang-cell">PT</div>
+                        <div class="lang-cell">RO</div>
+                        <div class="lang-cell">SK</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell">FI</div>
+                        <div class="lang-cell">SV</div>
+                        <div class="lang-cell">UK</div>
+						<div class="lang-cell">AR</div>
+
+                   
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label">A</div>
+                        <div class="lang-cell filled">EN x3</div>
+                        <div class="lang-cell filled">FR x3</div>
+                        <div class="lang-cell filled">DE x3</div>
+                        <div class="lang-cell filled">BG x3</div>
+                        <div class="lang-cell filled">ES x3</div>
+                        <div class="lang-cell filled">DA x3</div>
+                        <div class="lang-cell filled">ET x3</div>
+                        <div class="lang-cell filled">EL x3</div>
+                        <div class="lang-cell filled">GA x3</div>
+                        <div class="lang-cell filled">HR x3</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell filled">IT x3</div>
+                        <div class="lang-cell filled">LV x3</div>
+                        <div class="lang-cell filled">LT x3</div>
+                        <div class="lang-cell filled">MT x3</div>
+                        <div class="lang-cell filled">NL x3</div>
+                        <div class="lang-cell filled">PL x3</div>
+                        <div class="lang-cell filled">PT x3</div>
+                        <div class="lang-cell filled">RO x3</div>
+                        <div class="lang-cell filled">SK x3</div>
+                    </div>
+                    <div class="lang-row">
+                        <div class="lang-label"></div>
+                        <div class="lang-cell filled">FI x3</div>
+                        <div class="lang-cell filled">SV x3</div>
+                        <div class="lang-cell filled">UK x3</div>
+						<div class="lang-cell filled">AR x3</div>
+
+                       
+                    </div>
+
+
+
+                </div>
+
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
